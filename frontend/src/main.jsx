@@ -33,8 +33,10 @@ const blueprintDeliverables = [
   "Three-sprint build roadmap",
 ];
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+
 async function requestJson(url, options = {}) {
-  const response = await fetch(url, options);
+  const response = await fetch(`${API_BASE_URL}${url}`, options);
   if (response.status === 204) return null;
 
   let payload;
