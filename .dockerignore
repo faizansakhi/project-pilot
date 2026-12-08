@@ -1,0 +1,7 @@
+.git
+.venv
+**/node_modules
+frontend/dist
+.env
+data/*.sqlite3
+**/__pycache__
