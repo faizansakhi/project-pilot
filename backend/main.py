@@ -14,16 +14,14 @@ from urllib.request import Request, urlopen
 from uuid import uuid4
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, Response
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import Response
+from fastapi.middleware.cors import CORSMiddleware
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, Field
 
 
 BACKEND_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = BACKEND_DIR.parent
-FRONTEND_DIR = PROJECT_DIR / "frontend"
-STATIC_DIR = FRONTEND_DIR / "dist"
 logger = logging.getLogger("project_mentor")
 GEMINI_FALLBACK_MODELS = ("gemini-3.8-flash", "gemini-3.6-flash")
 GEMINI_PRIMARY_RETRIES = 2
@@ -487,13 +485,19 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
+frontend_origins = os.getenv(
+    "FRONTEND_ORIGIN",
+    "http://localhost:5173"
+).split(",")
 
-@app.get("/", include_in_schema=False)
-def home() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip().rstrip("/") for origin in frontend_origins],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/health")
 def health() -> dict[str, str]:
